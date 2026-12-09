@@ -1,3 +1,16 @@
+// Week 17 graphics support: selected images only; original shapes remain as fallback.
+const FVGDHomeArt = (() => {
+ const cache=new Map(),failures=[];
+ function paint(ctx,role,x,y,w,h){
+  const options=typeof GAME_ART==='object' && GAME_ART ? GAME_ART : {};
+  const file=options[role];
+  if(!file || !/^assets\/[a-z0-9-]+\.png$/.test(file))return false;
+  if(!cache.has(file)){const r={image:new Image(),ready:false};cache.set(file,r);r.image.onload=()=>{r.ready=r.image.naturalWidth===32&&r.image.naturalHeight===32;if(!r.ready)failures.push(file);};r.image.onerror=()=>failures.push(file);r.image.src=file;}
+  const r=cache.get(file);if(!r.ready)return false;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(r.image,x,y,w,h);ctx.restore();return true;
+ }
+ return {paint,cache,failures};
+})();
 // TEACHER-OWNED: turns a student pack (js/students/<id>/pack.js) into a playable home.
 // Students should not edit this file — copy the sample pack instead.
 function clampSpawnTile(value, fallback, max) {
@@ -253,7 +266,7 @@ function createHomeScene(pack) {
           const color = getTileColor(tileId);
           if (!color) continue;
           ctx.fillStyle = color;
-          ctx.fillRect(ox + x * tileSize, oy + y * tileSize, tileSize, tileSize);
+          if (!FVGDHomeArt.paint(ctx, tileId === 6 ? "wall" : "floor", ox + x * tileSize, oy + y * tileSize, tileSize, tileSize)) ctx.fillRect(ox + x * tileSize, oy + y * tileSize, tileSize, tileSize);
         }
       }
 
@@ -266,7 +279,7 @@ function createHomeScene(pack) {
         else if (item.type === INTERACTABLE_TYPES.SAVE_POINT) color = "#2ecc71";
         else if (item.type === INTERACTABLE_TYPES.SUBMIT_POINT) color = "#1abc9c";
         ctx.fillStyle = color;
-        ctx.fillRect(ox + item.x, oy + item.y, item.width, item.height);
+        if (!FVGDHomeArt.paint(ctx, item.type, ox + item.x, oy + item.y, item.width, item.height)) ctx.fillRect(ox + item.x, oy + item.y, item.width, item.height);
       }
 
       const px = ox + this.player.x;
