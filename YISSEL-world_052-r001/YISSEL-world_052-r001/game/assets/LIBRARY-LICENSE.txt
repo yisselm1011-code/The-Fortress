@@ -1,0 +1,4 @@
+Tanks of Epoch classroom library
+100 original procedural pixel-art assets created for this teacher project.
+You may use, copy, modify, and share these assets in classroom projects without attribution.
+Existing lesson sample files are retained separately from the 100-choice catalog.
